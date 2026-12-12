@@ -45,13 +45,13 @@
 
   /* ---------- State ---------- */
   const formasiCounts = countBy(records, (r) => r.formasi);
-  const formasiByCount = sortedEntries(formasiCounts, "count");
-  const defaultFormasi = formasiByCount.length ? formasiByCount[0][0] : "";
 
   const hashParams = new URLSearchParams(location.hash.replace(/^#/, ""));
   const hashFormasi = hashParams.get("f");
   const initialFormasi =
-    hashFormasi && formasiCounts.has(hashFormasi) ? hashFormasi : defaultFormasi;
+    hashFormasi && (hashFormasi === "all" || formasiCounts.has(hashFormasi))
+      ? hashFormasi
+      : "all";
 
   const state = {
     formasi: initialFormasi,
@@ -80,7 +80,7 @@
 
   function currentList() {
     return records.filter((r) => {
-      if (r.formasi !== state.formasi) return false;
+      if (state.formasi !== "all" && r.formasi !== state.formasi) return false;
       if (state.jenjang !== "all" && r.jenjang !== state.jenjang) return false;
       if (state.sertifikat !== "all" && r.sertifikat !== state.sertifikat) return false;
       if (state.submit !== "all" && r.submit !== state.submit) return false;
@@ -109,6 +109,9 @@
   function initControls() {
     const formasiSelect = $("formasi");
     formasiSelect.replaceChildren();
+    const allOpt = create("option", null, `Semua formasi — ${fmt(records.length)}`);
+    allOpt.value = "all";
+    formasiSelect.append(allOpt);
     for (const [name, count] of sortedEntries(formasiCounts, "alpha")) {
       const opt = create("option", null, `${name} — ${fmt(count)}`);
       opt.value = name;
@@ -257,15 +260,24 @@
 
   /* ---------- Main render ---------- */
   function render() {
-    const base = records.filter((r) => r.formasi === state.formasi);
+    const base =
+      state.formasi === "all"
+        ? records
+        : records.filter((r) => r.formasi === state.formasi);
     const list = currentList();
     const total = list.length;
+    const scopeLabel = state.formasi === "all" ? "semua formasi" : "formasi ini";
 
-    $("hero-formasi").textContent = state.formasi || "—";
+    $("hero-formasi").textContent =
+      state.formasi === "all" ? "Semua formasi" : state.formasi || "—";
     $("hero-total").textContent = fmt(total);
-    $("hero-sub").textContent = isFiltered()
-      ? `Difilter dari ${fmt(base.length)} peminat formasi ini.`
-      : `Seluruh peminat yang memilih formasi ini (${fmt(base.length)} orang).`;
+    if (isFiltered()) {
+      $("hero-sub").textContent = `Difilter dari ${fmt(base.length)} peminat ${scopeLabel}.`;
+    } else if (state.formasi === "all") {
+      $("hero-sub").textContent = `Seluruh ${fmt(base.length)} responden dari semua formasi.`;
+    } else {
+      $("hero-sub").textContent = `Seluruh peminat formasi ini (${fmt(base.length)} orang).`;
+    }
 
     const sudah = list.filter((r) => r.submit === "Sudah").length;
     const cert = list.filter((r) => r.sertifikat === "Iya").length;
@@ -324,10 +336,13 @@
     const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
-    const slug = (state.formasi || "formasi")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
+    const slug =
+      state.formasi === "all"
+        ? "semua-formasi"
+        : (state.formasi || "formasi")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "");
     const link = document.createElement("a");
     link.href = url;
     link.download = `saingan-${slug}.csv`;
