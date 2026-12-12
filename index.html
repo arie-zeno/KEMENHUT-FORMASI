@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Peta Saingan Formasi KEMENHUT</title>
+  <meta name="description" content="Analisis sebaran peminat (saingan) per formasi berdasarkan data formulir Kementerian Kehutanan." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l4.5 6h-2.5l3.5 5h-3l3 4.5H12z" />
+            <path d="M12 3L7.5 9H10l-3.5 5h3l-3 4.5H12z" />
+            <path d="M12 18.5V22" />
+          </svg>
+        </span>
+        <div>
+          <p class="brand-kicker">Kementerian Kehutanan</p>
+          <h1>Peta Saingan Formasi</h1>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="pill" id="meta-count">Memuat data…</span>
+        <span class="meta-note" id="meta-updated"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="controls card" aria-label="Filter formasi">
+      <div class="control control-primary">
+        <label for="formasi">Formasi yang dipilih</label>
+        <select id="formasi"></select>
+      </div>
+      <div class="control-grid">
+        <div class="control">
+          <label for="jenjang">Jenjang pendidikan</label>
+          <select id="jenjang"></select>
+        </div>
+        <div class="control">
+          <label for="sertifikat">Sertifikat</label>
+          <select id="sertifikat"></select>
+        </div>
+        <div class="control">
+          <label for="submit">Status submit</label>
+          <select id="submit"></select>
+        </div>
+        <div class="control">
+          <label for="search">Cari nama / prodi / daerah</label>
+          <input id="search" type="search" placeholder="mis. Kehutanan, Jawa Barat" autocomplete="off" />
+        </div>
+      </div>
+      <div class="control-actions">
+        <button id="reset" class="btn btn-ghost" type="button">Reset filter</button>
+        <button id="export" class="btn btn-solid" type="button">Unduh CSV saingan</button>
+      </div>
+    </section>
+
+    <section class="summary" aria-live="polite">
+      <div class="hero card">
+        <p class="hero-label">Peminat / saingan pada formasi</p>
+        <h2 id="hero-formasi">—</h2>
+        <div class="hero-figure">
+          <span id="hero-total">0</span>
+          <span class="hero-unit">orang</span>
+        </div>
+        <p class="hero-sub" id="hero-sub">Pilih formasi untuk melihat pesaingnya.</p>
+      </div>
+      <div class="kpis">
+        <div class="kpi card">
+          <span class="kpi-label">Sudah submit</span>
+          <span class="kpi-value" id="kpi-submit">0</span>
+          <span class="kpi-note" id="kpi-submit-note">—</span>
+        </div>
+        <div class="kpi card">
+          <span class="kpi-label">Punya sertifikat</span>
+          <span class="kpi-value" id="kpi-cert">0</span>
+          <span class="kpi-note" id="kpi-cert-note">—</span>
+        </div>
+        <div class="kpi card">
+          <span class="kpi-label">Jenjang terbanyak</span>
+          <span class="kpi-value kpi-text" id="kpi-jenjang">—</span>
+          <span class="kpi-note" id="kpi-jenjang-note">—</span>
+        </div>
+        <div class="kpi card">
+          <span class="kpi-label">Provinsi terbanyak</span>
+          <span class="kpi-value kpi-text" id="kpi-prov">—</span>
+          <span class="kpi-note" id="kpi-prov-note">—</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="charts">
+      <article class="card chart-card">
+        <header class="card-head">
+          <h3>Sebaran jenjang pendidikan</h3>
+          <p class="card-sub">Jumlah saingan per jenjang</p>
+        </header>
+        <div class="bars" id="chart-jenjang"></div>
+      </article>
+
+      <article class="card chart-card">
+        <header class="card-head">
+          <h3>Status submit</h3>
+          <p class="card-sub">Sudah vs belum submit</p>
+        </header>
+        <div class="donut-wrap" id="chart-submit"></div>
+      </article>
+
+      <article class="card chart-card">
+        <header class="card-head">
+          <h3>Kepemilikan sertifikat</h3>
+          <p class="card-sub">Sesuai formasi yang dilamar</p>
+        </header>
+        <div class="donut-wrap" id="chart-cert"></div>
+      </article>
+
+      <article class="card chart-card chart-wide">
+        <header class="card-head">
+          <h3>Peta sebaran wilayah</h3>
+          <p class="card-sub">Perkiraan provinsi dari teks bebas daerah penempatan</p>
+        </header>
+        <div class="bars bars-prov" id="chart-prov"></div>
+      </article>
+    </section>
+
+    <section class="card table-card">
+      <header class="card-head table-head">
+        <div>
+          <h3>Daftar saingan</h3>
+          <p class="card-sub" id="table-sub">—</p>
+        </div>
+      </header>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>Prodi / Jurusan</th>
+              <th>Jenjang</th>
+              <th>Daerah penempatan</th>
+              <th>Sertifikat</th>
+              <th>Submit</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+        <p class="empty" id="empty" hidden>Tidak ada saingan yang cocok dengan filter ini.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>
+        Sumber: <code>formasi.xlsx</code> (formulir swakelola). Nama sudah berupa inisial/samaran.
+        Pemetaan provinsi adalah perkiraan dari teks bebas sehingga bisa keliru.
+      </p>
+      <p>Data bersifat self-reported; gunakan sebagai gambaran, bukan angka resmi.</p>
+    </footer>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
